@@ -9,8 +9,8 @@ export const BaseNode = ({ title, children, inputs = [], outputs = [], width = 2
         <Handle 
           type="target"
           position={Position.Left}
-          id={input.id}
           style={input.style}
+          id={input.id}
           key={input.id}
         />
       ))}

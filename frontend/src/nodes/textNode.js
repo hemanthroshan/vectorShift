@@ -1,43 +1,32 @@
 // textNode.js
 
 import { BaseNode } from './baseNode';
-import { useStore } from '../store';
-import { shallow } from 'zustand/shallow';
+import { useState } from 'react';
 
 const REGEX = /{{\s*([^}]+)\s*}}/g;
 
 export const TextNode = ({ id, data }) => {
-  const currText = data?.text || '';
-
-
-  const { updateNodeField } = useStore(
-    (state) => ({
-      updateNodeField: state.updateNodeField,
-    }),
-    shallow
-  );
+  const [currText, setText] = useState(data?.text || '');
+  const [variables, setVariables] = useState(data?.variables || []);
 
   const handleTextChange = (e) => {
-    updateNodeField(id, 'text', e.target.value);
+    const value = e.target.value;
+    setText(value);
+
+    const extractedVars = [...new Set(
+      [...value.matchAll(REGEX)].map(m => m[1])
+    )];
+
+    setVariables(extractedVars);
   };
 
-  const variables = [
-    ...new Set(
-      [...currText.matchAll(REGEX)].map((m) => m[1])
-    ),
-  ];
-
-  let inputHandles = [
-    ...variables.map((v) => ({
-      id: `${id}-${v}`,
-    })),
-    { id: `${id}-input` },
-  ];
-
-  setTimeout(() => {
-    inputHandles = []
-  console.log('TextNode variables:', inputHandles);
-  }, 3000);
+  const inputHandles = variables.map((v, i) => ({
+    id: `${id}-handle-${v}`,
+    style: {
+      top: `${((i + 1) * 100) / (variables.length + 1)}%`
+    }
+  }));
+  
   const nodeWidth = Math.min(
     500,
     Math.max(200, currText.length * 8)
@@ -50,11 +39,10 @@ export const TextNode = ({ id, data }) => {
     Math.max(80, 80 + lines * 25)
   );
 
-
   const outputHandles = [{ id: `${id}-output` }];
   return (
     <>
-     <BaseNode title="Text" inputs={inputHandles} outputs={outputHandles} width={nodeWidth} height={nodeHeight}>
+     <BaseNode key={`${id}-${variables.join('|')}`} title="Text" inputs={inputHandles} outputs={outputHandles} width={nodeWidth} height={nodeHeight}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
         <label style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
           Text:
@@ -63,7 +51,7 @@ export const TextNode = ({ id, data }) => {
             value={currText}
             onChange={handleTextChange}
             style={{
-              maxHeight: `${lines * 25}px`,
+              height: `${lines * 25}px`,
               resize: 'none'
             }}
             className='node-textarea'

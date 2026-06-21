@@ -25,6 +25,7 @@ export const SubmitButton = () => {
                 `Is DAG: ${result.is_dag ? 'Yes' : 'No'}`
             );
         } catch (error) {
+            alert('Error submitting pipeline. Please check the console for details.');
             console.error('Error submitting pipeline:', error);
         }
     }

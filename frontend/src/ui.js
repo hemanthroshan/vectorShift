@@ -56,7 +56,7 @@ export const PipelineUI = () => {
     } = useStore(selector, shallow);
 
     const getInitNodeData = (nodeID, type) => {
-      let nodeData = { id: nodeID, nodeType: `${type}` };
+      let nodeData = { id: nodeID, nodeType: `${type}`, text: '' };
       return nodeData;
     }
 
